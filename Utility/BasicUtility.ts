@@ -9,7 +9,7 @@ export class webutilities{
             this.secretKey = process.env.SECRET_KEY;
     }
         else {
-            throw Error('Please provide the secret key');
+            throw new Error('Please provide the secret key');
         }
     }
 
