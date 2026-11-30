@@ -21,8 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       ENV: ${{ github.event.inputs.environment || 'QA' }}
-      USERNAME_SECRET_KEY: ${{ secrets.ORANGEHRM_USERNAME }}
-      PASSWORD_SECRET_KEY: ${{ secrets.ORANGEHRM_PASSWORD }}
+      USERNAME_SECRET_KEY: ${{ secrets.USERNAME_SECRET_KEY }}
+      PASSWORD_SECRET_KEY: ${{ secrets.PASSWORD_SECRET_KEY }}
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-node@v4
