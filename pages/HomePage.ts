@@ -27,12 +27,6 @@ export class HomePage{
         this.MAINTENANCE_PAGE = page.getByRole('link', { name: 'Maintenance' });
     }
 
-    async navigateToUrl(){
-        await this.page.goto('', {
-            waitUntil: 'domcontentloaded',
-        });
-    }
-
     async goToPIMPage(){
         await this.PIM_PAGE.click();
     }

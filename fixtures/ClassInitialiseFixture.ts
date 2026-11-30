@@ -11,9 +11,11 @@ import { PerformancePage } from '../pages/PerformancePage';
 import { PIMPage } from '../pages/PIMPage';
 import { RecruitmentPage } from '../pages/RecruitmentPage';
 import { TimePage } from '../pages/TimePage';
+import {webutilities} from '../Utility/BasicUtility';
 import type { ModulePage } from '../pages/ModulePage';
 
 type PageFixtures = {
+    webutilities: webutilities;
     adminpage: AdminPage;
     dashboardpage: DashboardPage;
     directorypage: DirectoryPage;
@@ -33,12 +35,17 @@ async function openPageObject<T extends ModulePage>(
     createPageObject: (page: Page) => T,
 ): Promise<T> {
     const homePage = new HomePage(page);
-    await homePage.navigateToUrl();
+    await page.goto('', {
+        waitUntil: 'domcontentloaded',
+    });
     await navigate(homePage);
     return createPageObject(page);
 }
 
 export const test = baseTest.extend<PageFixtures>({
+    webutilities : ({}, use) => {
+        use(new webutilities());
+    },
     adminpage: async ({ page }, use) => {
         await use(await openPageObject(page, home => home.goToAdminPage(), page => new AdminPage(page)));
     },

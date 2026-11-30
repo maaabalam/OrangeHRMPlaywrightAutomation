@@ -3,7 +3,7 @@ export const testConfig = {
     Dev : '',
     Test: '',
     Cert: '',
-    Username: 'Admin',
-    Password: 'admin123',
+    Username: 'U2FsdGVkX18Ldi0ebqjMGH2gtXtiCFFYkEu2OMmD0hE=',
+    Password: 'U2FsdGVkX19s/ZfpnHayKmNU49tyo4MNJNmzOTXKNn8=',
 
 }
