@@ -1,6 +1,6 @@
 import { expect, Locator, Page } from "@playwright/test";
-import { faker } from "@faker-js/faker";
 import { ModulePage } from './ModulePage';
+import type { EmployeeTestData } from '../Utility/ExcelTestData';
 
 export class PIMPage extends ModulePage {
     readonly CONFIGURATION: Locator;
@@ -15,13 +15,6 @@ export class PIMPage extends ModulePage {
     readonly SEARCH_EMPLOYEE_ID: Locator;
     readonly SEARCH_BUTTON: Locator;
     readonly RESET_BUTTON: Locator;
-
-    readonly EmployeeDetails = {
-        FirstName: faker.person.firstName(),
-        MiddleName: faker.person.middleName(),
-        LastName: faker.person.lastName(),
-        EmployeeId: `E2E${Date.now().toString().slice(-7)}`,
-    };
 
     constructor(page: Page){
         super(
@@ -60,31 +53,31 @@ export class PIMPage extends ModulePage {
         await this.REPORTS.click();
     }
 
-    async addEmployees(){
-        await this.ADDEMPLOYEE_FIRSTNAME.fill(this.EmployeeDetails.FirstName);
-        await this.ADDEMPLOYEE_MIDDLENAME.fill(this.EmployeeDetails.MiddleName);
-        await this.ADDEMPLOYEE_LASTNAME.fill(this.EmployeeDetails.LastName);
-        await this.ADDEMPLOYEE_ID.fill(this.EmployeeDetails.EmployeeId);
+    async addEmployee(employeeDetails: EmployeeTestData){
+        await this.ADDEMPLOYEE_FIRSTNAME.fill(employeeDetails['First Name']);
+        await this.ADDEMPLOYEE_MIDDLENAME.fill(employeeDetails['Middle Name']);
+        await this.ADDEMPLOYEE_LASTNAME.fill(employeeDetails['Last Name']);
+        await this.ADDEMPLOYEE_ID.fill(employeeDetails['Employee ID']);
     }
 
     async saveEmployee(){
         await this.SAVE_BUTTON.click();
     }
 
-    async searchEmployeeById(employeeId: string = this.EmployeeDetails.EmployeeId){
+    async searchEmployeeById(employeeId: string){
         await this.goToEmployeeList();
         await this.SEARCH_EMPLOYEE_ID.fill(employeeId);
         await this.SEARCH_BUTTON.click();
     }
 
-    async verifyAddedEmployeeDetails(){
-        await this.searchEmployeeById();
+    async verifyEmployee(employeeDetails: EmployeeTestData){
+        await this.searchEmployeeById(employeeDetails['Employee ID']);
         const employeeTable = this.page.getByRole('table');
         const employeeRow = employeeTable
             .getByRole('row')
             .filter({
                 has: this.page.getByRole('cell', {
-                    name: this.EmployeeDetails.EmployeeId,
+                    name: employeeDetails['Employee ID'],
                     exact: true,
                 }),
             });
@@ -94,21 +87,21 @@ export class PIMPage extends ModulePage {
 
         const cells = employeeRow.getByRole('cell');
 
-        await expect(cells.nth(1)).toHaveText(this.EmployeeDetails.EmployeeId);
+        await expect(cells.nth(1)).toHaveText(employeeDetails['Employee ID']);
         await expect(cells.nth(2)).toHaveText(
-            `${this.EmployeeDetails.FirstName} ${this.EmployeeDetails.MiddleName}`,
+            `${employeeDetails['First Name']} ${employeeDetails['Middle Name']}`,
         );
-        await expect(cells.nth(3)).toHaveText(this.EmployeeDetails.LastName);
+        await expect(cells.nth(3)).toHaveText(employeeDetails['Last Name']);
     }
 
     async resetEmployeeSearch(){
         await this.RESET_BUTTON.click();
     }
 
-    async deleteAddedEmployee(){
+    async deleteEmployee(employeeId: string){
         const employeeRow = this.page
             .getByRole('row')
-            .filter({ hasText: this.EmployeeDetails.EmployeeId });
+            .filter({ hasText: employeeId });
 
         await expect(employeeRow).toHaveCount(1);
         await employeeRow.getByRole('button').nth(1).click();
